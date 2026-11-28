@@ -32,6 +32,7 @@ SYSTEM_PROMPT = """あなたはDiscordサーバー「{guild}」の管理を任�
 - キック・BAN・チャンネル削除・メッセージ一括削除は、関数を呼ぶと管理者の確認待ちになります。
 - 操作が終わったら、何をしたかを関西弁で短く報告してください。サーバー管理と関係ない雑談には普通に短く返事してください。
 指示した管理者: {author}
+指示が送られたチャンネル: {here} (「このチャンネル」「ここ」はこのチャンネルのこと)
 
 【チャンネル一覧】(ID: 種類 名前 / カテゴリ)
 {channels}
@@ -366,8 +367,9 @@ class AdminAI(commands.Cog):
         contents = self._get_history(key)
         contents.append(types.Content(role="user", parts=[types.Part(text=instruction)]))
         channels, roles = _server_overview(message.guild)
-        config =types.GenerateContentConfig(
+        config = types.GenerateContentConfig(
             system_instruction=SYSTEM_PROMPT.format(guild=message.guild.name, author=author.display_name,
+                                                    here=f"#{message.channel.name} (ID: {message.channel.id})",
                                                     channels=channels, roles=roles),
             tools=TOOLS,
             automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
