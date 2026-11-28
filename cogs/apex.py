@@ -7,6 +7,7 @@ import aiohttp
 import discord
 from discord.ext import commands, tasks
 from config import APEX_API_KEY, APEX_NEWS_CHANNEL_ID, JST
+from server_settings import DATA_DIR
 
 APEX_LEGENDS = {
     "バンガロール":     "煙幕張って逃げるだけの消極的戦士",
@@ -166,13 +167,20 @@ async def build_apexstats_embed(username: str, platform: str = "PC"):
     return embed
 
 
-POSTED_NEWS_FILE = Path(__file__).parent.parent / "apex_posted_news.json"
+# 再デプロイで消えないよう DATA_DIR に置く。以前はプロジェクト直下に置いていた
+POSTED_NEWS_FILE = DATA_DIR / "apex_posted_news.json"
+LEGACY_POSTED_NEWS_FILE = Path(__file__).parent.parent / "apex_posted_news.json"
 
 
-def load_posted_links() -> set[str]:
-    if POSTED_NEWS_FILE.exists():
-        return set(json.loads(POSTED_NEWS_FILE.read_text(encoding="utf-8")))
-    return set()
+def load_posted_links() -> set[str] | None:
+    """投稿済みリンク。記録がどこにも無ければ None (初回)。"""
+    for path in (POSTED_NEWS_FILE, LEGACY_POSTED_NEWS_FILE):
+        if path.exists():
+            try:
+                return set(json.loads(path.read_text(encoding="utf-8")))
+            except (OSError, ValueError):
+                continue
+    return None
 
 
 def save_posted_links(links: set[str]):
@@ -226,6 +234,15 @@ class Apex(commands.Cog):
     @check_apex_news.before_loop
     async def before_check_apex_news(self):
         await self.bot.wait_until_ready()
+        if self.posted_links is None:
+            # 記録が無い初回は、今出ている記事を投稿済みとして覚えるだけにする。
+            # そうしないと、空のDATA_DIRで起動した直後の9時に過去記事がまとめて流れる
+            try:
+                news_list = await fetch_apex_news()
+                self.posted_links = {n["link"] for n in news_list if n.get("link")}
+                save_posted_links(self.posted_links)
+            except Exception:
+                self.posted_links = set()
 
     async def _send_api_embed(self, ctx, build):
         """APIから作ったembedを送る。buildがNoneを返したらプレイヤーが見つからなかったとみなす。"""
