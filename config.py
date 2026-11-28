@@ -19,3 +19,7 @@ TARGET_USER_IDS = [512510702129512469, 1133749381250695269]
 ALLOWED_CHANNEL_IDS = [1509231531326181406]
 RECRUIT_KEYWORDS = ["募集", "募", "ぼ"]
 RECRUIT_CHANNEL_ID = 1134854694645276703
+# 発言監視・AI管理操作・お題生成に使うテキストモデル
+GEMINI_TEXT_MODEL = os.getenv("GEMINI_TEXT_MODEL", "gemini-2.5-flash-lite")
+# AIによるサーバー操作は関数呼び出しの正確さが要るので、一段強いモデルを使う
+GEMINI_ADMIN_MODEL = os.getenv("GEMINI_ADMIN_MODEL", "gemini-3.8-flash")

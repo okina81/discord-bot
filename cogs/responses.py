@@ -2,6 +2,7 @@ import random
 import discord
 from discord.ext import commands
 from config import TARGET_USER_IDS
+from server_settings import is_admin_instruction
 
 # 淫夢語録: (反応するキーワード, 返答候補, 反応する確率)
 # 日常会話でも出やすい言葉は確率を下げてしつこくならないようにする。
@@ -48,7 +49,8 @@ class Responses(commands.Cog):
             if random.random() < 0.03:
                 await message.reply("だぼが")
 
-        if self.bot.user in message.mentions:
+        # 管理者の指示はAI操作(cogs/admin_ai.py)が返事するので、ネタ返しはしない
+        if self.bot.user in message.mentions and not is_admin_instruction(message, self.bot.user):
             await message.reply(random.choice([
                 "マギーちゃんのビラビラおまんまん", "うおwww", "う、うおwww",
                 "I love 高木", "いとこは禁句な？", "かわいいだけじゃ、ダメですか？",
