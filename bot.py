@@ -20,6 +20,11 @@ EXTENSIONS = [
     "cogs.utils",
     "cogs.panel",
     "cogs.responses",
+    "cogs.moderation",
+    "cogs.auditlog",
+    "cogs.community",
+    "cogs.apex_feed",
+    "cogs.admin_ai",
 ]
 
 
